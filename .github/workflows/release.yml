@@ -25,8 +25,10 @@ jobs:
       - name: Install PlatformIO
         run: pip install platformio
 
-      - name: Build library
-        run: pio run
+      # A library has no main(), so it is built through an example, as build.yml does:
+      # the checkout is the library and WirePIO comes from the PlatformIO registry.
+      - name: Build library (through the basic_reading example)
+        run: pio ci --lib . --project-conf .github/workflows/platformio-ci.ini -e sketch examples/basic_reading
 
       - name: Generate changelog
         id: changelog
