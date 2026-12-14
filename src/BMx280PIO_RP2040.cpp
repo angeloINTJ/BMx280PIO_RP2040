@@ -101,9 +101,9 @@ uint8_t i2c_read_byte_gpio(uint8_t sda, uint8_t scl, uint32_t freq, bool last) {
         i2c_delay(freq);
     }
     if (last) {
-        sda_release(sda);   // NACK
+        sda_release(sda);  // NACK
     } else {
-        sda_low(sda);       // ACK
+        sda_low(sda);  // ACK
     }
     i2c_delay(freq);
     scl_high(scl);
@@ -120,22 +120,45 @@ uint8_t i2c_read_byte_gpio(uint8_t sda, uint8_t scl, uint32_t freq, bool last) {
 // Constructor / Destructor
 // =============================================================================
 
-BMx280PIO_RP2040::BMx280PIO_RP2040(TwoWire &wire, uint8_t addr)
-    : _wire(&wire), _wirepio(nullptr), _addr(addr), _sda(0), _scl(0), _freq(100000),
-      _init(false), _is_bme(false), _force_gpio(false),
-      _osrs_t(BME280_OS_1X), _osrs_p(BME280_OS_1X), _osrs_h(BME280_OS_1X),
-      _filter(BME280_FILTER_OFF), _standby(BME280_STANDBY_250MS), _mode(BME280_MODE_SLEEP),
-      _last_error(BMX280_OK), _debug(nullptr) {
+BMx280PIO_RP2040::BMx280PIO_RP2040(TwoWire& wire, uint8_t addr)
+    : _wire(&wire),
+      _wirepio(nullptr),
+      _addr(addr),
+      _sda(0),
+      _scl(0),
+      _freq(100000),
+      _init(false),
+      _is_bme(false),
+      _force_gpio(false),
+      _osrs_t(BME280_OS_1X),
+      _osrs_p(BME280_OS_1X),
+      _osrs_h(BME280_OS_1X),
+      _filter(BME280_FILTER_OFF),
+      _standby(BME280_STANDBY_250MS),
+      _mode(BME280_MODE_SLEEP),
+      _last_error(BMX280_OK),
+      _debug(nullptr) {
     critical_section_init(&_cs);
 }
 
 BMx280PIO_RP2040::BMx280PIO_RP2040(uint8_t sda, uint8_t scl, uint8_t addr, uint32_t freq, PIO pio)
-    : _wire(nullptr), _wirepio(new WirePIO(sda, scl, freq, pio)),
-      _addr(addr), _sda(sda), _scl(scl), _freq(freq),
-      _init(false), _is_bme(false), _force_gpio(false),
-      _osrs_t(BME280_OS_1X), _osrs_p(BME280_OS_1X), _osrs_h(BME280_OS_1X),
-      _filter(BME280_FILTER_OFF), _standby(BME280_STANDBY_250MS), _mode(BME280_MODE_SLEEP),
-      _last_error(BMX280_OK), _debug(nullptr) {
+    : _wire(nullptr),
+      _wirepio(new WirePIO(sda, scl, freq, pio)),
+      _addr(addr),
+      _sda(sda),
+      _scl(scl),
+      _freq(freq),
+      _init(false),
+      _is_bme(false),
+      _force_gpio(false),
+      _osrs_t(BME280_OS_1X),
+      _osrs_p(BME280_OS_1X),
+      _osrs_h(BME280_OS_1X),
+      _filter(BME280_FILTER_OFF),
+      _standby(BME280_STANDBY_250MS),
+      _mode(BME280_MODE_SLEEP),
+      _last_error(BMX280_OK),
+      _debug(nullptr) {
     critical_section_init(&_cs);
 }
 
@@ -151,7 +174,7 @@ BMx280PIO_RP2040::~BMx280PIO_RP2040() {
 // I2C Transport (PIO+DMA, GPIO bit-bang, Hardware Wire)
 // =============================================================================
 
-bool BMx280PIO_RP2040::_i2c_write(uint8_t reg, const uint8_t *data, size_t len) {
+bool BMx280PIO_RP2040::_i2c_write(uint8_t reg, const uint8_t* data, size_t len) {
     critical_section_enter_blocking(&_cs);
     bool result = false;
 
@@ -177,7 +200,7 @@ bool BMx280PIO_RP2040::_i2c_write(uint8_t reg, const uint8_t *data, size_t len) 
         gpio_put(sc, 1);
 
         i2c_start_condition(sd, sc, f);
-        if (!i2c_write_byte_gpio(sd, sc, f, (uint8_t)(_addr << 1))) {
+        if (!i2c_write_byte_gpio(sd, sc, f, (uint8_t) (_addr << 1))) {
             i2c_stop_condition(sd, sc, f);
         } else if (!i2c_write_byte_gpio(sd, sc, f, reg)) {
             i2c_stop_condition(sd, sc, f);
@@ -209,7 +232,7 @@ bool BMx280PIO_RP2040::_i2c_write(uint8_t reg, const uint8_t *data, size_t len) 
     return result;
 }
 
-bool BMx280PIO_RP2040::_i2c_read(uint8_t reg, uint8_t *data, size_t len) {
+bool BMx280PIO_RP2040::_i2c_read(uint8_t reg, uint8_t* data, size_t len) {
     critical_section_enter_blocking(&_cs);
     bool result = false;
 
@@ -232,12 +255,12 @@ bool BMx280PIO_RP2040::_i2c_read(uint8_t reg, uint8_t *data, size_t len) {
                 gpio_put(sc, 1);
 
                 i2c_start_condition(sd, sc, f);
-                if (!i2c_write_byte_gpio(sd, sc, f, (uint8_t)(_addr << 1))) {
+                if (!i2c_write_byte_gpio(sd, sc, f, (uint8_t) (_addr << 1))) {
                     i2c_stop_condition(sd, sc, f);
                     result = false;
                     break;
                 }
-                if (!i2c_write_byte_gpio(sd, sc, f, (uint8_t)(reg + i))) {
+                if (!i2c_write_byte_gpio(sd, sc, f, (uint8_t) (reg + i))) {
                     i2c_stop_condition(sd, sc, f);
                     result = false;
                     break;
@@ -245,7 +268,7 @@ bool BMx280PIO_RP2040::_i2c_read(uint8_t reg, uint8_t *data, size_t len) {
                 i2c_stop_condition(sd, sc, f);
 
                 i2c_start_condition(sd, sc, f);
-                if (!i2c_write_byte_gpio(sd, sc, f, (uint8_t)((_addr << 1) | 1))) {
+                if (!i2c_write_byte_gpio(sd, sc, f, (uint8_t) ((_addr << 1) | 1))) {
                     i2c_stop_condition(sd, sc, f);
                     result = false;
                     break;
@@ -291,7 +314,8 @@ bool BMx280PIO_RP2040::begin() {
         _wirepio->begin();
         if (!_wirepio->isRunning()) {
             _last_error = BMX280_ERR_NOT_FOUND;
-            if (_debug) _debug->println("BMx280: PIO+DMA failed to start");
+            if (_debug)
+                _debug->println("BMx280: PIO+DMA failed to start");
             return false;
         }
 
@@ -316,7 +340,8 @@ bool BMx280PIO_RP2040::begin() {
     uint8_t cid = 0;
     if (!_i2c_read(BME280_REG_CHIP_ID, &cid, 1)) {
         _last_error = BMX280_ERR_I2C_READ;
-        if (_debug) _debug->println("BMx280: I2C read failed — sensor not found");
+        if (_debug)
+            _debug->println("BMx280: I2C read failed — sensor not found");
         return false;
     }
     _is_bme = (cid == BME280_CHIP_ID_VALUE);
@@ -332,7 +357,8 @@ bool BMx280PIO_RP2040::begin() {
     // Load calibration data
     if (!_loadCalibration()) {
         _last_error = BMX280_ERR_CAL_FAIL;
-        if (_debug) _debug->println("BMx280: calibration read failed");
+        if (_debug)
+            _debug->println("BMx280: calibration read failed");
         return false;
     }
 
@@ -351,7 +377,7 @@ bool BMx280PIO_RP2040::begin() {
     return true;
 }
 
-bool BMx280PIO_RP2040::begin(Stream *debug) {
+bool BMx280PIO_RP2040::begin(Stream* debug) {
     _debug = debug;
     return begin();
 }
@@ -374,10 +400,14 @@ bool BMx280PIO_RP2040::_loadCalibration() {
     uint8_t b[26];
 
     // Read in ≤8-byte chunks so burstRead can handle each chunk
-    if (!_i2c_read(0x88, b, 8)) return false;       // 0x88-0x8F
-    if (!_i2c_read(0x90, b + 8, 8)) return false;   // 0x90-0x97
-    if (!_i2c_read(0x98, b + 16, 8)) return false;  // 0x98-0x9F
-    if (!_i2c_read(0xA0, b + 24, 2)) return false;  // 0xA0-0xA1
+    if (!_i2c_read(0x88, b, 8))
+        return false;  // 0x88-0x8F
+    if (!_i2c_read(0x90, b + 8, 8))
+        return false;  // 0x90-0x97
+    if (!_i2c_read(0x98, b + 16, 8))
+        return false;  // 0x98-0x9F
+    if (!_i2c_read(0xA0, b + 24, 2))
+        return false;  // 0xA0-0xA1
 
     _T1 = b[0] | (b[1] << 8);
     _T2 = b[2] | (b[3] << 8);
@@ -395,7 +425,8 @@ bool BMx280PIO_RP2040::_loadCalibration() {
 
     if (_is_bme) {
         uint8_t h[8];
-        if (!_i2c_read(0xE1, h, 7)) return false;
+        if (!_i2c_read(0xE1, h, 7))
+            return false;
 
         _H2 = h[0] | (h[1] << 8);
         _H3 = h[2];
@@ -403,8 +434,10 @@ bool BMx280PIO_RP2040::_loadCalibration() {
         _H5 = (h[4] >> 4) | (h[5] << 4);
         _H6 = h[6];
 
-        if (_H4 > 2047) _H4 -= 4096;
-        if (_H5 > 2047) _H5 -= 4096;
+        if (_H4 > 2047)
+            _H4 -= 4096;
+        if (_H5 > 2047)
+            _H5 -= 4096;
     }
     return true;
 }
@@ -453,7 +486,8 @@ void BMx280PIO_RP2040::_applyConfig() {
 
 void BMx280PIO_RP2040::setMode(uint8_t mode) {
     _mode = mode & 0x03;
-    if (!_init) return;
+    if (!_init)
+        return;
     _applyConfig();
 }
 
@@ -471,7 +505,7 @@ void BMx280PIO_RP2040::writeRegister(uint8_t reg, uint8_t value) {
     _i2c_write(reg, &value, 1);
 }
 
-void BMx280PIO_RP2040::readRegisters(uint8_t reg, uint8_t *data, size_t len) {
+void BMx280PIO_RP2040::readRegisters(uint8_t reg, uint8_t* data, size_t len) {
     _i2c_read(reg, data, len);
 }
 
@@ -487,14 +521,12 @@ uint8_t BMx280PIO_RP2040::getChipID() {
 
 uint8_t BMx280PIO_RP2040::_measTime() {
     const uint8_t multiplier[] = {0, 1, 2, 4, 8, 16};
-    uint32_t t = BMX280_MEAS_TIME_BASE_US
-               + BMX280_MEAS_TIME_T_COEFF_US * multiplier[_osrs_t & 7]
-               + BMX280_MEAS_TIME_P_COEFF_US * multiplier[_osrs_p & 7]
-               + BMX280_MEAS_TIME_OVERHEAD_US;
+    uint32_t t = BMX280_MEAS_TIME_BASE_US + BMX280_MEAS_TIME_T_COEFF_US * multiplier[_osrs_t & 7] +
+                 BMX280_MEAS_TIME_P_COEFF_US * multiplier[_osrs_p & 7] + BMX280_MEAS_TIME_OVERHEAD_US;
     if (_is_bme) {
         t += BMX280_MEAS_TIME_H_COEFF_US * multiplier[_osrs_h & 7] + BMX280_MEAS_TIME_OVERHEAD_US;
     }
-    return (uint8_t)((t + 1500) / 1000);
+    return (uint8_t) ((t + 1500) / 1000);
 }
 
 bool BMx280PIO_RP2040::takeForcedMeasurement() {
@@ -527,14 +559,16 @@ bool BMx280PIO_RP2040::takeForcedMeasurement() {
 // Raw Data Reading
 // =============================================================================
 
-void BMx280PIO_RP2040::_readRaw(int32_t *t, int32_t *p, int32_t *h) {
+void BMx280PIO_RP2040::_readRaw(int32_t* t, int32_t* p, int32_t* h) {
     uint8_t d[8];
     _i2c_read(BME280_REG_PRESS_MSB, d, 8);
 
-    if (p) *p = ((int32_t)d[0] << 12) | ((int32_t)d[1] << 4) | (d[2] >> 4);
-    if (t) *t = ((int32_t)d[3] << 12) | ((int32_t)d[4] << 4) | (d[5] >> 4);
+    if (p)
+        *p = ((int32_t) d[0] << 12) | ((int32_t) d[1] << 4) | (d[2] >> 4);
+    if (t)
+        *t = ((int32_t) d[3] << 12) | ((int32_t) d[4] << 4) | (d[5] >> 4);
     if (h && _is_bme) {
-        *h = ((int32_t)d[6] << 8) | d[7];
+        *h = ((int32_t) d[6] << 8) | d[7];
     } else if (h) {
         *h = 0;
     }
@@ -555,14 +589,15 @@ void BMx280PIO_RP2040::_readRaw(int32_t *t, int32_t *p, int32_t *h) {
  * @return Compensated temperature in °C.
  */
 float BMx280PIO_RP2040::_compensateTemperature(int32_t adc_T) {
-    int32_t var1 = ((((adc_T >> 3) - ((int32_t)_T1 << 1))) * _T2) >> 11;
+    int32_t var1 = ((((adc_T >> 3) - ((int32_t) _T1 << 1))) * _T2) >> 11;
     int32_t var2 = (((((adc_T >> 4) - _T1) * ((adc_T >> 4) - _T1)) >> 12) * _T3) >> 14;
     _t_fine = var1 + var2;
-    return (float)((_t_fine * 5 + 128) >> 8) / 100.0f;
+    return (float) ((_t_fine * 5 + 128) >> 8) / 100.0f;
 }
 
 float BMx280PIO_RP2040::readTemperature() {
-    if (!_init) return NAN;
+    if (!_init)
+        return NAN;
 
     int32_t adc_T;
     _readRaw(&adc_T, nullptr, nullptr);
@@ -570,54 +605,64 @@ float BMx280PIO_RP2040::readTemperature() {
 }
 
 float BMx280PIO_RP2040::readPressure() {
-    if (!_init) return NAN;
+    if (!_init)
+        return NAN;
 
     int32_t adc_T, adc_P;
     _readRaw(&adc_T, &adc_P, nullptr);
     _compensateTemperature(adc_T);
 
-    double var1 = (double)_t_fine / 2.0 - 64000.0;
-    double var2 = var1 * var1 * (double)_P6 / 32768.0;
-    var2 += var1 * (double)_P5 * 2.0;
-    var2 = var2 / 4.0 + (double)_P4 * 65536.0;
-    var1 = ((double)_P3 * var1 * var1 / 524288.0 + (double)_P2 * var1) / 524288.0;
-    var1 = (1.0 + var1 / 32768.0) * (double)_P1;
+    double var1 = (double) _t_fine / 2.0 - 64000.0;
+    double var2 = var1 * var1 * (double) _P6 / 32768.0;
+    var2 += var1 * (double) _P5 * 2.0;
+    var2 = var2 / 4.0 + (double) _P4 * 65536.0;
+    var1 = ((double) _P3 * var1 * var1 / 524288.0 + (double) _P2 * var1) / 524288.0;
+    var1 = (1.0 + var1 / 32768.0) * (double) _P1;
 
-    if (var1 == 0.0) return 0.0f;
+    if (var1 == 0.0)
+        return 0.0f;
 
-    double p = 1048576.0 - (double)adc_P;
+    double p = 1048576.0 - (double) adc_P;
     p = (p - var2 / 4096.0) * 6250.0 / var1;
-    var1 = (double)_P9 * p * p / 2147483648.0;
-    var2 = p * (double)_P8 / 32768.0;
-    p += (var1 + var2 + (double)_P7) / 16.0;
+    var1 = (double) _P9 * p * p / 2147483648.0;
+    var2 = p * (double) _P8 / 32768.0;
+    p += (var1 + var2 + (double) _P7) / 16.0;
 
-    return (float)(p / 100.0);
+    return (float) (p / 100.0);
 }
 
 float BMx280PIO_RP2040::readHumidity() {
-    if (!_init || !_is_bme) return 0.0f;
+    if (!_init || !_is_bme)
+        return 0.0f;
 
     int32_t adc_T, adc_H;
     _readRaw(&adc_T, nullptr, &adc_H);
     _compensateTemperature(adc_T);
 
     int32_t hv = _t_fine - 76800;
-    hv = (int32_t)((((((int64_t)adc_H << 14) - ((int64_t)_H4 << 20) - ((int64_t)_H5 * hv)) + 16384) >> 15)
-                   * ((((((((int64_t)hv * _H6) >> 10) * ((((int64_t)hv * _H3) >> 11) + 32768)) >> 10) + 2097152)
-                       * _H2 + 8192) >> 14));
-    hv = hv - (((((hv >> 15) * (hv >> 15)) >> 7) * (int32_t)_H1) >> 4);
+    hv =
+        (int32_t) ((((((int64_t) adc_H << 14) - ((int64_t) _H4 << 20) - ((int64_t) _H5 * hv)) + 16384) >> 15) *
+                   ((((((((int64_t) hv * _H6) >> 10) * ((((int64_t) hv * _H3) >> 11) + 32768)) >> 10) + 2097152) * _H2 +
+                     8192) >>
+                    14));
+    hv = hv - (((((hv >> 15) * (hv >> 15)) >> 7) * (int32_t) _H1) >> 4);
 
-    if (hv < 0) hv = 0;
-    if (hv > 419430400) hv = 419430400;
+    if (hv < 0)
+        hv = 0;
+    if (hv > 419430400)
+        hv = 419430400;
 
-    return (float)((uint32_t)(hv >> 12)) / 1024.0f;
+    return (float) ((uint32_t) (hv >> 12)) / 1024.0f;
 }
 
-void BMx280PIO_RP2040::readAll(float *t, float *p, float *h) {
+void BMx280PIO_RP2040::readAll(float* t, float* p, float* h) {
     if (!_init) {
-        if (t) *t = NAN;
-        if (p) *p = NAN;
-        if (h) *h = NAN;
+        if (t)
+            *t = NAN;
+        if (p)
+            *p = NAN;
+        if (h)
+            *h = NAN;
         return;
     }
 
@@ -626,26 +671,27 @@ void BMx280PIO_RP2040::readAll(float *t, float *p, float *h) {
 
     // Temperature compensation (shared implementation)
     float temp = _compensateTemperature(adc_T);
-    if (t) *t = temp;
+    if (t)
+        *t = temp;
 
     // --- Pressure compensation ---
     if (p) {
-        double pvar1 = (double)_t_fine / 2.0 - 64000.0;
-        double pvar2 = pvar1 * pvar1 * (double)_P6 / 32768.0;
-        pvar2 += pvar1 * (double)_P5 * 2.0;
-        pvar2 = pvar2 / 4.0 + (double)_P4 * 65536.0;
-        pvar1 = ((double)_P3 * pvar1 * pvar1 / 524288.0 + (double)_P2 * pvar1) / 524288.0;
-        pvar1 = (1.0 + pvar1 / 32768.0) * (double)_P1;
+        double pvar1 = (double) _t_fine / 2.0 - 64000.0;
+        double pvar2 = pvar1 * pvar1 * (double) _P6 / 32768.0;
+        pvar2 += pvar1 * (double) _P5 * 2.0;
+        pvar2 = pvar2 / 4.0 + (double) _P4 * 65536.0;
+        pvar1 = ((double) _P3 * pvar1 * pvar1 / 524288.0 + (double) _P2 * pvar1) / 524288.0;
+        pvar1 = (1.0 + pvar1 / 32768.0) * (double) _P1;
 
         if (pvar1 == 0.0) {
             *p = 0.0f;
         } else {
-            double pp = 1048576.0 - (double)adc_P;
+            double pp = 1048576.0 - (double) adc_P;
             pp = (pp - pvar2 / 4096.0) * 6250.0 / pvar1;
-            pvar1 = (double)_P9 * pp * pp / 2147483648.0;
-            pvar2 = pp * (double)_P8 / 32768.0;
-            pp += (pvar1 + pvar2 + (double)_P7) / 16.0;
-            *p = (float)(pp / 100.0);
+            pvar1 = (double) _P9 * pp * pp / 2147483648.0;
+            pvar2 = pp * (double) _P8 / 32768.0;
+            pp += (pvar1 + pvar2 + (double) _P7) / 16.0;
+            *p = (float) (pp / 100.0);
         }
     }
 
@@ -655,15 +701,20 @@ void BMx280PIO_RP2040::readAll(float *t, float *p, float *h) {
             *h = 0.0f;
         } else {
             int32_t hv = _t_fine - 76800;
-            hv = (int32_t)((((((int64_t)adc_H << 14) - ((int64_t)_H4 << 20) - ((int64_t)_H5 * hv)) + 16384) >> 15)
-                           * ((((((((int64_t)hv * _H6) >> 10) * ((((int64_t)hv * _H3) >> 11) + 32768)) >> 10)
-                               + 2097152) * _H2 + 8192) >> 14));
-            hv = hv - (((((hv >> 15) * (hv >> 15)) >> 7) * (int32_t)_H1) >> 4);
+            hv = (int32_t) ((((((int64_t) adc_H << 14) - ((int64_t) _H4 << 20) - ((int64_t) _H5 * hv)) + 16384) >> 15) *
+                            ((((((((int64_t) hv * _H6) >> 10) * ((((int64_t) hv * _H3) >> 11) + 32768)) >> 10) +
+                               2097152) *
+                                  _H2 +
+                              8192) >>
+                             14));
+            hv = hv - (((((hv >> 15) * (hv >> 15)) >> 7) * (int32_t) _H1) >> 4);
 
-            if (hv < 0) hv = 0;
-            if (hv > 419430400) hv = 419430400;
+            if (hv < 0)
+                hv = 0;
+            if (hv > 419430400)
+                hv = 419430400;
 
-            *h = (float)((uint32_t)(hv >> 12)) / 1024.0f;
+            *h = (float) ((uint32_t) (hv >> 12)) / 1024.0f;
         }
     }
 }
