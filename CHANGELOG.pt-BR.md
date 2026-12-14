@@ -7,7 +7,7 @@ Todas as alterações notáveis na biblioteca BMx280PIO_RP2040.
 ## [Unreleased]
 
 ### Alterado
-- Construtor de cópia e atribuição por cópia agora são deletados (copiar o objeto deletava o barramento WirePIO duas vezes; código que copiava o objeto deixa de compilar)
+- Construtor de cópia e atribuição por cópia agora são deletados, o que também remove o movimento implícito (copiar o objeto deletava o barramento WirePIO duas vezes; código que copiava ou movia o objeto deixa de compilar)
 - Membros de calibração começam em zero em vez de não inicializados
 - O CI compila todos os exemplos com o WirePIO do registro do PlatformIO, e o código-fonte passa em `clang-format` e `cppcheck`
 
