@@ -26,8 +26,13 @@ jobs:
       - name: Install cppcheck
         run: sudo apt-get install -y cppcheck
 
+      # missingIncludeSystem: cppcheck cannot find <Arduino.h>, <WirePIO.h> or the pico-sdk
+      # headers on a runner without the toolchain. missingInclude is only for quoted includes,
+      # so suppressing it left an unmatchedSuppression, which failed the job.
+      # --check-level=exhaustive: the default level stops following branches and reports
+      # normalCheckLevelMaxBranches, which also fails the job under --error-exitcode.
       - name: Run cppcheck
-        run: cppcheck --enable=all --suppress=missingInclude --suppress=unusedFunction --suppress=noExplicitConstructor --error-exitcode=1 src/
+        run: cppcheck --enable=all --check-level=exhaustive --suppress=missingIncludeSystem --suppress=unusedFunction --suppress=noExplicitConstructor --error-exitcode=1 src/
 
   check-links:
     runs-on: ubuntu-latest
