@@ -22,10 +22,11 @@ Obrigado pelo interesse em contribuir! Este documento descreve o processo para c
    pio pkg install
    ```
 
-4. **Compile**:
+4. **Compile um exemplo** (uma biblioteca não tem `main()`, então o `pio run` não consegue gerar o executável; o CI compila a biblioteca através dos exemplos):
    ```bash
-   pio run
+   pio ci --lib . --project-conf .github/workflows/platformio-ci.ini -e sketch examples/basic_reading
    ```
+   O ambiente `sketch` compila os exemplos `.ino`; use `-e benchmark examples/benchmark/src` para o benchmark. O WirePIO é instalado a partir do registro do PlatformIO.
 
 ## Estilo de Código
 
@@ -56,11 +57,13 @@ Este projeto usa **clang-format** com estilo baseado no Google (indentação de 
 
 Os testes são baseados em hardware e executados em um Raspberry Pi Pico com BMP280/BME280 conectado.
 
-1. Grave o firmware de teste:
+1. Compile e grave o firmware de teste, a partir da raiz do repositório. O `pio ci` compila em um diretório temporário e não consegue gravar, então mantenha esse diretório e grave a partir dele:
    ```bash
-   cd tests/comprehensive
-   pio run --target upload
+   build=$(mktemp -d)
+   pio ci --lib . --project-conf .github/workflows/platformio-ci.ini -e benchmark --build-dir "$build" --keep-build-dir tests/comprehensive/src
+   pio run -d "$build" -e benchmark -t upload
    ```
+   O ambiente `benchmark` também instala as bibliotecas Adafruit que os testes usam.
 
 2. Monitore a saída serial:
    ```bash
