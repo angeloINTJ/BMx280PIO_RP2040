@@ -10,6 +10,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     strategy:
+      # The examples are independent builds: one failure must not cancel the others.
+      fail-fast: false
       matrix:
         example:
           - basic_reading
@@ -27,7 +29,7 @@ jobs:
           path: |
             ~/.platformio
             ~/.cache/pip
-          key: ${{ runner.os }}-pio-${{ hashFiles('platformio.ini') }}
+          key: ${{ runner.os }}-pio-${{ hashFiles('.github/workflows/platformio-ci.ini') }}
           restore-keys: |
             ${{ runner.os }}-pio-
 
@@ -38,14 +40,21 @@ jobs:
       - name: Install PlatformIO
         run: pip install platformio
 
-      - name: Install library dependencies
-        run: |
-          pio pkg install --library "WirePIO" || true
-
-      - name: Build library
-        run: pio run
-
+      # A library has no main(), so it cannot link on its own: it is compiled and linked
+      # as part of each example. --lib . takes the library from this checkout and lib_deps
+      # in platformio-ci.ini resolves WirePIO from the PlatformIO registry. A dependency
+      # that cannot be resolved fails the job.
       - name: Build example (${{ matrix.example }})
+        env:
+          EXAMPLE: ${{ matrix.example }}
         run: |
-          cd examples/${{ matrix.example }}
-          pio run
+          if [ "$EXAMPLE" = benchmark ]; then
+            # a PlatformIO project: its sources are in src/
+            pio_env=benchmark
+            src=examples/benchmark/src
+          else
+            # an Arduino sketch: the .ino file is in the example folder
+            pio_env=sketch
+            src="examples/$EXAMPLE"
+          fi
+          pio ci --lib . --project-conf .github/workflows/platformio-ci.ini -e "$pio_env" "$src"
