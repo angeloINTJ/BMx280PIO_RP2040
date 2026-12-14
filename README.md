@@ -7,7 +7,7 @@
 [![PlatformIO](https://img.shields.io/badge/PlatformIO-compatible-orange.svg)](https://platformio.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Arduino library for the **Bosch BMP280/BME280** environmental sensor on **RP2040** (Raspberry Pi Pico). Uses **PIO+DMA burstRead** (3.3× faster than Adafruit) with GPIO bit-bang fallback and hardware Wire support.
+Arduino library for the **Bosch BMP280/BME280** environmental sensor on **RP2040** (Raspberry Pi Pico). Uses **PIO+DMA burstRead** with GPIO bit-bang fallback and hardware Wire support.
 
 ## Features
 
@@ -108,7 +108,7 @@ Tested on BMP280 (chip ID 0x58) at address 0x76, GPIO2=SDA, GPIO3=SCL.
 
 | Method | Time/read | Throughput | Notes |
 |--------|-----------|------------|-------|
-| **PIO+DMA (200 kHz)** | **553 µs** | **1808 r/s** | 3.3× faster than Adafruit |
+| **PIO+DMA (200 kHz)** | **553 µs** | **1808 r/s** | DMA burst read, with the bus at twice the baseline's clock |
 | Adafruit Wire (100 kHz) | 1837 µs | 544 r/s | Hardware I2C baseline |
 | GPIO bit-bang (100 kHz) | 3522 µs | 284 r/s | Reliable fallback |
 
