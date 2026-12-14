@@ -6,8 +6,8 @@
  */
 #include "BMx280PIO_RP2040.h"
 
-#include <hardware/gpio.h>
 #include <WirePIO.h>
+#include <hardware/gpio.h>
 
 // =============================================================================
 // GPIO Bit-Bang I2C Helpers (anonymous namespace — file-scope only)
