@@ -133,6 +133,11 @@ public:
 
     ~BMx280PIO_RP2040();
 
+    // Not copyable: the object owns the WirePIO instance in _wirepio and deletes it in the destructor,
+    // so a copy would delete it twice.
+    BMx280PIO_RP2040(const BMx280PIO_RP2040&) = delete;
+    BMx280PIO_RP2040& operator=(const BMx280PIO_RP2040&) = delete;
+
     // --- Initialization ---
 
     /**
@@ -249,16 +254,17 @@ private:
     critical_section_t _cs;  ///< Guards I2C transactions for multi-core safety
 
     // --- Calibration Data ---
-    uint16_t _T1;
-    int16_t _T2, _T3;
-    uint16_t _P1;
-    int16_t _P2, _P3, _P4, _P5, _P6, _P7, _P8, _P9;
-    uint8_t _H1;
-    int16_t _H2;
-    uint8_t _H3;
-    int16_t _H4, _H5;
-    int8_t _H6;
-    int32_t _t_fine;
+    // Zero until begin() reads the calibration from the sensor (_H2.._H6 only on a BME280).
+    uint16_t _T1 = 0;
+    int16_t _T2 = 0, _T3 = 0;
+    uint16_t _P1 = 0;
+    int16_t _P2 = 0, _P3 = 0, _P4 = 0, _P5 = 0, _P6 = 0, _P7 = 0, _P8 = 0, _P9 = 0;
+    uint8_t _H1 = 0;
+    int16_t _H2 = 0;
+    uint8_t _H3 = 0;
+    int16_t _H4 = 0, _H5 = 0;
+    int8_t _H6 = 0;
+    int32_t _t_fine = 0;
 
     // --- Internal Methods ---
     bool _i2c_write(uint8_t reg, const uint8_t* data, size_t len);
