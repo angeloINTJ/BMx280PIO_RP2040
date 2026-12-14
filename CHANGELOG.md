@@ -4,6 +4,13 @@
 
 All notable changes to the BMx280PIO_RP2040 library.
 
+## [Unreleased]
+
+### Changed
+- Copy constructor and copy assignment are now deleted (copying used to delete the WirePIO bus twice; code that copied the object no longer compiles)
+- Calibration members start at zero instead of uninitialized
+- CI builds every example with WirePIO from the PlatformIO registry, and the sources pass `clang-format` and `cppcheck`
+
 ## [1.3.0] - 2026-07-14
 
 ### Added
