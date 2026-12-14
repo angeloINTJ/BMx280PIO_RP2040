@@ -22,10 +22,11 @@ Thanks for your interest in contributing! This document outlines the process for
    pio pkg install
    ```
 
-4. **Build**:
+4. **Build an example** (a library has no `main()`, so `pio run` cannot link it; CI builds the library through its examples):
    ```bash
-   pio run
+   pio ci --lib . --project-conf .github/workflows/platformio-ci.ini -e sketch examples/basic_reading
    ```
+   The `sketch` environment builds the `.ino` examples; use `-e benchmark examples/benchmark/src` for the benchmark. WirePIO is installed from the PlatformIO registry.
 
 ## Code Style
 
@@ -56,11 +57,13 @@ This project uses **clang-format** with a Google-based style (4-space indent, 12
 
 Tests are hardware-based and run on a Raspberry Pi Pico with a BMP280/BME280 connected.
 
-1. Flash the test firmware:
+1. Build and flash the test firmware, from the repository root. `pio ci` builds in a temporary directory and cannot upload, so keep that directory and upload from it:
    ```bash
-   cd tests/comprehensive
-   pio run --target upload
+   build=$(mktemp -d)
+   pio ci --lib . --project-conf .github/workflows/platformio-ci.ini -e benchmark --build-dir "$build" --keep-build-dir tests/comprehensive/src
+   pio run -d "$build" -e benchmark -t upload
    ```
+   The `benchmark` environment also installs the Adafruit libraries that the tests use.
 
 2. Monitor serial output:
    ```bash
