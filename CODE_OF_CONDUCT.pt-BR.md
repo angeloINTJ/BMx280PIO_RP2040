@@ -1,4 +1,4 @@
-[🇺🇸 Read in English](CODE_OF_CONDUCT.md)
+[Read in English](CODE_OF_CONDUCT.md)
 
 # Código de Conduta — Pacto de Contribuidores
 

@@ -1,4 +1,4 @@
-[🇺🇸 Read in English](README.md)
+[Read in English](README.md)
 
 # BMx280PIO_RP2040 — Driver BMP280/BME280 para RP2040
 
@@ -11,16 +11,16 @@ Biblioteca Arduino para o sensor ambiental **Bosch BMP280/BME280** no **RP2040**
 
 ## Funcionalidades
 
-- ✅ **PIO+DMA burstRead @ 200 kHz** — 553 µs/leitura, 1808 leituras/s em hardware
-- ✅ **Fallback GPIO bit-bang** — qualquer par de pinos, confiável a 100 kHz (3522 µs/leitura)
-- ✅ **I2C por Hardware (Wire)** — modo compatível com Adafruit
-- ✅ Modo `forceGPIO()` para comparativo de desempenho GPIO vs PIO
-- ✅ Auto-detecção BMP280 vs BME280 por chip ID
-- ✅ Modos de operação Sleep, Forced e Normal
-- ✅ Oversampling configurável: 1× a 16× por canal
-- ✅ Filtro IIR e configuração de standby time
-- ✅ Compensação Bosch do datasheet (precisão dupla)
-- ✅ Compatível com PlatformIO e Arduino IDE
+- **PIO+DMA burstRead @ 200 kHz** — 553 µs/leitura, 1808 leituras/s em hardware
+- **Fallback GPIO bit-bang** — qualquer par de pinos, confiável a 100 kHz (3522 µs/leitura)
+- **I2C por Hardware (Wire)** — modo compatível com Adafruit
+- Modo `forceGPIO()` para comparativo de desempenho GPIO vs PIO
+- Auto-detecção BMP280 vs BME280 por chip ID
+- Modos de operação Sleep, Forced e Normal
+- Oversampling configurável: 1× a 16× por canal
+- Filtro IIR e configuração de standby time
+- Compensação Bosch do datasheet (precisão dupla)
+- Compatível com PlatformIO e Arduino IDE
 
 ## Início Rápido
 
@@ -100,7 +100,7 @@ if (!sensor.begin(&Serial)) {
 | SDA           | GPIO2 (ou qualquer) |
 | SCL           | GPIO3 (ou qualquer) |
 
-> ⚠️ O sensor opera a **3.3V**. Não conecte a 5V. Recomenda-se resistores pull-up externos de 10kΩ no SDA e SCL para 3.3V.
+> **Atenção:** o sensor opera a **3.3V**. Não conecte a 5V. Recomenda-se resistores pull-up externos de 10kΩ no SDA e SCL para 3.3V.
 
 ## Resultados de Testes em Hardware
 
