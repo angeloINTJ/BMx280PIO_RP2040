@@ -1,4 +1,4 @@
-[🇧🇷 Ler em Português](SECURITY.pt-BR.md)
+[Ler em português](SECURITY.pt-BR.md)
 
 # Security Policy
 

@@ -1,4 +1,4 @@
-[🇧🇷 Ler em Português](CONTRIBUTING.pt-BR.md)
+[Ler em português](CONTRIBUTING.pt-BR.md)
 
 # Contributing to BMx280PIO_RP2040
 

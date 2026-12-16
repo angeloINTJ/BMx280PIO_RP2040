@@ -1,4 +1,4 @@
-[🇺🇸 Read in English](SECURITY.md)
+[Read in English](SECURITY.md)
 
 # Política de Segurança
 

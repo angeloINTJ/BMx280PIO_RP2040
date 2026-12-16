@@ -1,4 +1,4 @@
-[🇺🇸 Read in English](CHANGELOG.md)
+[Read in English](CHANGELOG.md)
 
 # Changelog
 

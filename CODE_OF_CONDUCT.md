@@ -1,4 +1,4 @@
-[🇧🇷 Ler em Português](CODE_OF_CONDUCT.pt-BR.md)
+[Ler em português](CODE_OF_CONDUCT.pt-BR.md)
 
 # Contributor Covenant Code of Conduct
 

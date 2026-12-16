@@ -1,4 +1,4 @@
-[🇧🇷 Ler em Português](CHANGELOG.pt-BR.md)
+[Ler em português](CHANGELOG.pt-BR.md)
 
 # Changelog
 
